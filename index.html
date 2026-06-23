@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Kahoot - Revolución Mexicana (Corregido)</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(120deg,#141e30,#243b55);
+    color:white;
+    text-align:center;
+}
+
+header{
+    padding:15px;
+    font-size:22px;
+    background: rgba(0,0,0,0.3);
+}
+
+#container{
+    max-width:800px;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background: rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{ transform: scale(1.03); }
+
+.opt{ background:#4dc3ff; }
+.opt:hover{ background:#2aa6e0; }
+
+#nextBtn{
+    background:#222;
+    color:white;
+    display:none;
+}
+
+#feedback{
+    font-weight:bold;
+    margin-top:10px;
+    font-size:18px;
+}
+
+#score{
+    font-size:20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>🎮 Kahoot: Revolución Mexicana</header>
+
+<div id="container">
+
+<div id="score">Puntaje: 0</div>
+
+<div class="card">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <div id="feedback"></div>
+    <button id="nextBtn" onclick="nextQuestion()">Siguiente</button>
+</div>
+
+</div>
+
+<script>
+
+const quiz = [
+{
+q:"¿En qué año inició la Revolución Mexicana?",
+o:["1905","1910","1917","1920"],
+a:1,
+e:"La Revolución inicia en 1910 con el llamado de Madero en el Plan de San Luis."
+},
+{
+q:"¿Quién convocó al Plan de San Luis?",
+o:["Emiliano Zapata","Venustiano Carranza","Francisco I. Madero","Porfirio Díaz"],
+a:2,
+e:"Madero fue quien convocó al levantamiento contra la reelección de Porfirio Díaz."
+},
+{
+q:"¿Cuál era el objetivo principal de Madero?",
+o:["Reparto de tierras","Eliminar la reelección","Socialismo","Militarización"],
+a:1,
+e:"Madero buscaba terminar con la reelección de Porfirio Díaz, no un cambio social radical."
+},
+{
+q:"¿Lema de Emiliano Zapata?",
+o:["Orden y progreso","Tierra y libertad","Sufragio efectivo","Unidad nacional"],
+a:1,
+e:"Zapata defendía el reparto agrario con el lema 'Tierra y Libertad'."
+},
+{
+q:"¿Qué documento exigía tierras para campesinos?",
+o:["Plan de San Luis","Plan de Ayala","Constitución de 1857","Tratados de Córdoba"],
+a:1,
+e:"El Plan de Ayala es el documento zapatista que exige reforma agraria."
+}
+];
+
+let index = 0;
+let score = 0;
+let locked = false;
+
+function loadQuestion(){
+    locked = false;
+
+    let q = quiz[index];
+    document.getElementById("question").innerText = q.q;
+    document.getElementById("feedback").innerHTML = "";
+    document.getElementById("nextBtn").style.display = "none";
+
+    let html = "";
+
+    q.o.forEach((opt,i)=>{
+        html += `<button class="opt" onclick="selectAnswer(${i})">${opt}</button>`;
+    });
+
+    document.getElementById("options").innerHTML = html;
+}
+
+function selectAnswer(i){
+
+    if(locked) return;
+    locked = true;
+
+    let q = quiz[index];
+    let buttons = document.querySelectorAll("button.opt");
+
+    buttons.forEach(b=>b.disabled = true);
+
+    if(i === q.a){
+        score += 10;
+        document.getElementById("feedback").innerHTML =
+        "✅ Correcto: " + q.e;
+    } else {
+        document.getElementById("feedback").innerHTML =
+        "❌ Incorrecto. " + q.e;
+    }
+
+    document.getElementById("score").innerText = "Puntaje: " + score;
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion(){
+    index++;
+
+    if(index < quiz.length){
+        loadQuestion();
+    } else {
+        document.getElementById("container").innerHTML = `
+            <h1>🎉 Juego terminado</h1>
+            <h2>Puntaje final: ${score}</h2>
+        `;
+    }
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
